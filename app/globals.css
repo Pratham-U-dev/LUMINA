@@ -123,9 +123,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   overflow: hidden; background: var(--bg-base);
 }
-.hero-video {
+.hero-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; pointer-events: none;
+  display: block; pointer-events: none;
 }
 .hero-ambient {
   position: absolute; inset: 0; pointer-events: none;

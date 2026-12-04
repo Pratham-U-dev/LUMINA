@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import { HeroBackground } from "@/components/hero-background"
 import { AlertCircle, ArrowRight, ArrowUpRight, AudioWaveform, Check, ChevronDown, Clock3, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, KeyRound, Lightbulb, LoaderCircle, LockKeyhole, Music2, Paperclip, RefreshCw, Smartphone, Sparkles, Upload, X } from "lucide-react"
 
 type Provider = "openai" | "anthropic" | "google" | "groq" | "openrouter" | "custom"
@@ -394,7 +395,7 @@ export default function Page() {
 
       {/* 1. Full-Viewport Hero */}
       <section className="hero-section">
-        <div className="hero-ambient" aria-hidden="true" />
+        <HeroBackground />
         <div className="hero-overlay" aria-hidden="true" />
         <div className="hero-content">
           <img src="/logo_white.png" alt="" className="hero-brand-logo" />

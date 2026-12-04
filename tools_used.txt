@@ -1,1 +1,7 @@
-chatgpt research , claude [free tier], google ai studio , antigravity
+chatgpt research, 
+claude [free tier],
+antigravity,
+v0,
+vercel,
+groq,
+gemini api,

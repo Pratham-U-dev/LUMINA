@@ -5,7 +5,7 @@ const MAX_BODY_BYTES = 24_000
 const DEFAULT_GOOGLE_API_KEY = process.env.DEFAULT_GEMINI_API_KEY || ""
 const noAngles = (value: unknown, max: number) => typeof value === "string" ? value.replace(/[<>]/g, "").trim().slice(0, max) : ""
 
-type Provider = "openai" | "anthropic" | "google" | "openrouter" | "custom"
+type Provider = "openai" | "anthropic" | "google" | "groq" | "openrouter" | "custom"
 type SectionKey = "titles" | "description" | "hashtags" | "thumbnailPrompts" | "postingSchedule"
 type Payload = { provider: Provider; apiKey: string; model: string; baseUrl?: string; projectType: string; title?: string; concept: string; tone?: string; language?: string; audience?: string; section?: SectionKey }
 type Result = { titles: { text: string; rationale: string }[]; description: string; hashtags: { primary: string[]; secondary: string[]; niche: string[] }; thumbnailPrompts: string[]; postingSchedule: { recommendedTime: string; notes: string } }
@@ -115,7 +115,13 @@ async function callProvider(input: Payload, prompt: string): Promise<string> {
     if (!response.ok) throw new Error(providerError(data, response.status))
     return data.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || "").join("\n") || ""
   }
-  const endpoint = input.provider === "openai" ? "https://api.openai.com/v1/chat/completions" : input.provider === "openrouter" ? "https://openrouter.ai/api/v1/chat/completions" : input.baseUrl
+  const endpoint = input.provider === "openai"
+    ? "https://api.openai.com/v1/chat/completions"
+    : input.provider === "groq"
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : input.provider === "openrouter"
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : input.baseUrl
   if (!endpoint) throw new Error("Enter your OpenAI-compatible chat completions URL.")
   const url = safeEndpoint(endpoint)
   const response = await fetch(url, { method: "POST", headers: { ...headers, ...(input.provider === "openrouter" ? { "HTTP-Referer": "https://v0.app", "X-Title": "LUMINA" } : {}) }, body: JSON.stringify({ model: input.model, messages: [{ role: "user", content: prompt }], response_format: { type: "json_object" }, temperature: 0.7 }), signal: AbortSignal.timeout(60_000) })
@@ -145,7 +151,7 @@ export async function POST(request: Request) {
     const raw = await request.text()
     if (raw.length > MAX_BODY_BYTES) return NextResponse.json({ error: "Request too large." }, { status: 413 })
     const body = JSON.parse(raw) as Payload
-    if (!["openai", "anthropic", "google", "openrouter", "custom"].includes(body.provider)) return NextResponse.json({ error: "Choose a supported provider." }, { status: 400 })
+    if (!["openai", "anthropic", "google", "groq", "openrouter", "custom"].includes(body.provider)) return NextResponse.json({ error: "Choose a supported provider." }, { status: 400 })
     const rawApiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : ""
     const apiKey = rawApiKey || (body.provider === "google" ? DEFAULT_GOOGLE_API_KEY : "")
     const model = noAngles(body.model, 180)

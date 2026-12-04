@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { AlertCircle, ArrowRight, ArrowUpRight, AudioWaveform, Check, ChevronDown, Clock3, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, KeyRound, Lightbulb, LoaderCircle, LockKeyhole, Music2, Paperclip, RefreshCw, Smartphone, Sparkles, Upload, X } from "lucide-react"
 
-type Provider = "openai" | "anthropic" | "google" | "openrouter" | "custom"
+type Provider = "openai" | "anthropic" | "google" | "groq" | "openrouter" | "custom"
 type SectionKey = "titles" | "description" | "hashtags" | "thumbnailPrompts"
 type Results = { titles: { text: string; rationale: string }[]; description: string; hashtags: { primary: string[]; secondary: string[]; niche: string[] }; thumbnailPrompts: string[]; postingSchedule: { recommendedTime: string; notes: string } }
 const providers: { id: Provider; name: string; model: string; keyUrl: string; hint: string }[] = [
   { id: "openai", name: "OpenAI", model: "gpt-4.1-mini", keyUrl: "https://platform.openai.com/api-keys", hint: "API key" },
   { id: "anthropic", name: "Anthropic", model: "claude-sonnet-4-20250514", keyUrl: "https://console.anthropic.com/settings/keys", hint: "API key" },
   { id: "google", name: "Google Gemini", model: "gemini-2.5-flash", keyUrl: "https://aistudio.google.com/app/apikey", hint: "API key" },
+  { id: "groq", name: "Groq", model: "openai/gpt-oss-120b", keyUrl: "https://console.groq.com/keys", hint: "API key" },
   { id: "openrouter", name: "OpenRouter", model: "openai/gpt-4.1-mini", keyUrl: "https://openrouter.ai/keys", hint: "API key" },
   { id: "custom", name: "OpenAI-compatible", model: "", keyUrl: "", hint: "Provider API key" },
 ]
@@ -35,7 +36,7 @@ export default function Page() {
   const [language, setLanguage] = useState("English (India)")
   const [audience, setAudience] = useState("")
   const [results, setResults] = useState<Results | null>(null)
-  const [selectedTitleIdx, setSelectedTitleIdx] = useState<number>(0)
+  const [selectedTitleIndex, setSelectedTitleIndex] = useState(0)
   const [loading, setLoading] = useState(false)
   const [loadingStep, setLoadingStep] = useState(0)
   const [copiedJson, setCopiedJson] = useState(false)
@@ -155,11 +156,11 @@ export default function Page() {
     const isSrt = fileName.toLowerCase().endsWith(".srt") || /\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}/.test(raw)
     const cleaned = isSrt
       ? raw.replace(/\r\n/g, "\n").split("\n").filter((line) => {
-          const trimmed = line.trim()
-          if (!trimmed || /^\d+$/.test(trimmed)) return false
-          if (/^\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}/.test(trimmed)) return false
-          return true
-        }).join(" ").replace(/\s{2,}/g, " ")
+        const trimmed = line.trim()
+        if (!trimmed || /^\d+$/.test(trimmed)) return false
+        if (/^\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}/.test(trimmed)) return false
+        return true
+      }).join(" ").replace(/\s{2,}/g, " ")
       : raw.replace(/\r\n/g, "\n")
     return cleaned.replace(/[<>]/g, "").trim()
   }
@@ -224,7 +225,7 @@ export default function Page() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "The provider could not complete this request.")
       setResults(data.result)
-      setSelectedTitleIdx(0)
+      setSelectedTitleIndex(0)
       setThumbnailImages({})
     } catch (cause) {
       const rawMessage = cause instanceof Error ? cause.message : "Generation failed. Check your provider settings and try again."
@@ -556,7 +557,7 @@ export default function Page() {
                       </div>
                     </div>
                     {results.titles.map((item, index) => (
-                      <div key={index} className={`title-row ${selectedTitleIdx === index ? "selected" : ""}`} onClick={() => setSelectedTitleIdx(index)}>
+                      <div key={index} className={`title-row ${selectedTitleIndex === index ? "selected" : ""}`} onClick={() => setSelectedTitleIndex(index)}>
                         <span className="title-idx">0{index + 1}</span>
                         <div className="title-inputs">
                           <input className="title-main-input" aria-label={`Title ${index + 1}`} maxLength={100} value={item.text} onChange={(e) => updateTitle(index, "text", e.target.value.replace(/[<>]/g, ""))} />

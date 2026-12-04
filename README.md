@@ -18,7 +18,11 @@ LUMINA turns a song, short-form video, or long-form concept into a complete, edi
 ## Preview
 
 <!-- Replace the path below with your screenshot (e.g., ./public/preview.png) -->
-![LUMINA Studio Preview](./path-to-screenshot.png)
+<img width="1920" height="1080" alt="Screenshot (307)" src="https://github.com/user-attachments/assets/be5bb484-076f-4970-8dfa-4dad8da6b429" />
+
+<img width="1920" height="1080" alt="Screenshot (308)" src="https://github.com/user-attachments/assets/1cb8abfd-18bb-4ce0-9c02-4c8a25031a6c" />
+
+
 
 ## Features
 

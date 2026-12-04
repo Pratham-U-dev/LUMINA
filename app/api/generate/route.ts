@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 
 export const runtime = "nodejs"
 const MAX_BODY_BYTES = 24_000
+const DEFAULT_GOOGLE_API_KEY = process.env.DEFAULT_GEMINI_API_KEY || ""
 const noAngles = (value: unknown, max: number) => typeof value === "string" ? value.replace(/[<>]/g, "").trim().slice(0, max) : ""
 
 type Provider = "openai" | "anthropic" | "google" | "openrouter" | "custom"
@@ -73,7 +74,9 @@ function extractJson(text: string): unknown {
   try { return JSON.parse(clean) } catch {
     const first = clean.indexOf("{")
     const last = clean.lastIndexOf("}")
-    if (first >= 0 && last > first) return JSON.parse(clean.slice(first, last + 1))
+    if (first >= 0 && last > first) {
+      try { return JSON.parse(clean.slice(first, last + 1)) } catch { /* fall through */ }
+    }
     throw new Error("The provider returned text instead of valid JSON. Try again or select a model that supports JSON output.")
   }
 }
@@ -143,7 +146,8 @@ export async function POST(request: Request) {
     if (raw.length > MAX_BODY_BYTES) return NextResponse.json({ error: "Request too large." }, { status: 413 })
     const body = JSON.parse(raw) as Payload
     if (!["openai", "anthropic", "google", "openrouter", "custom"].includes(body.provider)) return NextResponse.json({ error: "Choose a supported provider." }, { status: 400 })
-    const apiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : ""
+    const rawApiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : ""
+    const apiKey = rawApiKey || (body.provider === "google" ? DEFAULT_GOOGLE_API_KEY : "")
     const model = noAngles(body.model, 180)
     const concept = noAngles(body.concept, 2400)
     if (!apiKey || apiKey.length > 4096) return NextResponse.json({ error: "Enter a valid provider API key." }, { status: 400 })

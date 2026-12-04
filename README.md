@@ -1,35 +1,30 @@
 # LUMINA — YouTube Metadata Studio
 
-LUMINA turns a song, short-film, or other creative brief into editable YouTube titles, a description, grouped hashtags, thumbnail concepts, and a suggested posting time. It sends one structured prompt to the AI provider you select and validates the provider's JSON response before displaying it.
+LUMINA turns a song, short-film, or video concept into a complete, editable YouTube metadata package. Bring your own AI provider and API key, generate structured suggestions in one click, and refine individual sections before publishing.
 
-## Bring your own provider and key
+## Key Features
 
-Select a provider, enter your own API key, and optionally edit its model. Keys are submitted with a single generation request, are not stored by LUMINA, and are never included in the page source. Your creative brief is sent to the provider you selected and is subject to that provider's terms and data policies. No API key is included in this project; there is no demo or generated sample output.
+- **Complete Metadata Package**: Generates 3 title suggestions with rationale, a search-friendly description, grouped hashtags (`primary`, `secondary`, `niche`), visual thumbnail prompts, and a suggested publishing window.
+- **Per-Section Regeneration**: Refresh titles, descriptions, hashtags, or thumbnail concepts individually without regenerating the entire package.
+- **Script Upload (`.srt` / `.txt`)**: Attach an `.srt` subtitle file or `.txt` script directly in the brief—timestamps and sequence numbers are stripped automatically.
+- **Bring Your Own Key (BYOK)**: Configure your provider, model, and API key from the top-right **Your Key, Your Model** menu. Keys are used only for the active request and are never stored.
+- **Editable & Copy-Ready**: Edit any generated title, description, or hashtag inline, copy individual items, or export the full package as JSON.
 
-| Provider | Create an API key |
+## Supported Providers
+
+| Provider | API Key Link |
 | --- | --- |
-| OpenAI | [API keys](https://platform.openai.com/api-keys) |
-| Anthropic | [Console API keys](https://console.anthropic.com/settings/keys) |
+| OpenAI | [OpenAI API keys](https://platform.openai.com/api-keys) |
+| Anthropic | [Anthropic Console](https://console.anthropic.com/settings/keys) |
 | Google Gemini | [Google AI Studio](https://aistudio.google.com/app/apikey) |
-| OpenRouter | [Keys](https://openrouter.ai/keys) |
-| Other OpenAI-compatible APIs | Use the provider's documentation for its HTTPS chat-completions endpoint and key. |
+| OpenRouter | [OpenRouter Keys](https://openrouter.ai/keys) |
+| Custom (OpenAI-compatible) | Any HTTPS `/chat/completions` endpoint |
 
-For a custom OpenAI-compatible provider, enter the full HTTPS `/chat/completions` URL and model ID. Local/private endpoints are not accepted.
-
-## Run locally
-
-Install dependencies with the repository's package manager, then start the Next.js development server:
+## Run Locally
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open the local URL printed by Next.js. No database, account, or server-side API-key environment variable is required.
-
-## Implementation notes
-
-- Provider requests run in the Next.js API route; keys are never persisted or sent back in the response.
-- The generation endpoint makes one request per click, enforces request and output limits, and rejects malformed provider responses without returning mock data.
-- Supported adapters: OpenAI Chat Completions, Anthropic Messages, Gemini `generateContent`, OpenRouter Chat Completions, and custom HTTPS OpenAI-compatible endpoints.
-- Scheduling is an editorial suggestion only; LUMINA does not query YouTube analytics or publish/schedule videos.
+Open the local URL printed by Next.js. No database, account, or server-side API key environment variable is required.
